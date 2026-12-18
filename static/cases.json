@@ -1,0 +1,258 @@
+[
+ {
+  "slug": "piq_0059",
+  "bench": "Physics-IQ Verified",
+  "title": "0059 duck-falls-in-box (center)",
+  "prompt": "A yellow rubber ducky is suspended above an open dark green fabric box on a wooden table. The duck is then released. Static shot with no camera movement.",
+  "ar": 3.4667,
+  "cap": {
+   "fail": "Duck hovers",
+   "fix": "Duck stays in box"
+  }
+ },
+ {
+  "slug": "piq_0066",
+  "bench": "Physics-IQ Verified",
+  "title": "0066 fill-glass-red-drink (right)",
+  "prompt": "A glass beverage dispenser filled with a bright red liquid is set up on a woven basket and is pouring the liquid into a clear glass on a wooden table. Static shot with no camera movement.",
+  "ar": 3.4667,
+  "cap": {
+   "fail": "Jar drifts up",
+   "fix": "Jar stays put"
+  }
+ },
+ {
+  "slug": "piq_0047",
+  "bench": "Physics-IQ Verified",
+  "title": "0047 domino-in-juice (center)",
+  "prompt": "A grabber tool holding a white domino drops the domino into a dark-colored liquid in a blue mug that is on a wooden surface. Static shot with no camera movement.",
+  "ar": 3.4667,
+  "cap": {
+   "fail": "New domino appears",
+   "fix": "Grabber stays empty"
+  }
+ },
+ {
+  "slug": "piq_0054",
+  "bench": "Physics-IQ Verified",
+  "title": "0054 double-cradle (right)",
+  "prompt": "A Newton's cradle device on the table and two of the metal balls are held up by a blue handled grabber tool. The claw releases the two balls. Static shot with no camera movement.",
+  "ar": 3.4667,
+  "cap": {
+   "fail": "Balls fly outward",
+   "fix": "Ball swings on string"
+  }
+ },
+ {
+  "slug": "piq_0106",
+  "bench": "Physics-IQ Verified",
+  "title": "0106 marble-run-y (left)",
+  "prompt": "A few magnetic ramps are attached to a whiteboard for a game of marble run. A yellow marble is released at the top of the ramps and slides down the ramps. Static shot with no camera movement.",
+  "ar": 3.4667,
+  "cap": {
+   "fail": "Marble skips blue ramp",
+   "fix": "Marble on blue ramp"
+  }
+ },
+ {
+  "slug": "morpheus_collision_big_hits_small",
+  "bench": "Morpheus",
+  "title": "collision_big_hits_small-s1001",
+  "prompt": "Generate a realistic video of two metallic spheres of unqeual sizes and masses. In the first frames the leftmost sphere in the video, which is also the heavier and bigger, is moving towards the smaller and lighter static one. At the moment of contact the ball in motion transfer its kinetic energy to the ball at rest. The spheres have different size and masses, but are made of the same material. The momentum should be conserved. Fixed camera view, no camera movement. Static shot with no camera movement.",
+  "ar": 2.5,
+  "cap": {
+   "fail": "Balls turn giant",
+   "fix": "Small balls collide"
+  }
+ },
+ {
+  "slug": "morpheus_collision_small_hits_big",
+  "bench": "Morpheus",
+  "title": "collision_small_hits_big-s1001",
+  "prompt": "Generate a realistic video of two metallic spheres of unqeual sizes and masses. In the first frames the leftmost sphere in the video, which is also the lighter and smaller, is moving towards the heavier and bigger static one. At the moment of contact ball in motion transfer its kinetic energy to the ball at rest. The spheres have different size and masses, but are made of the same material. The momentum should be conserved. Fixed camera view, no camera movement. Static shot with no camera movement.",
+  "ar": 2.5,
+  "cap": {
+   "fail": "Giant spheres slide in",
+   "fix": "Small ball hits big"
+  }
+ },
+ {
+  "slug": "morpheus_holonomic_pendulum",
+  "bench": "Morpheus",
+  "title": "holonomic_pendulum-s1001",
+  "prompt": "A single pendulum moving retrogressive back and fourth. At the bottom of a pendullum there is a ball attached to it. The pendullum is holonomic. Fixed camera view, no camera movement. Static shot with no camera movement.",
+  "ar": 2.5,
+  "cap": {
+   "fail": "Rod bends and shrinks",
+   "fix": "Rigid rod, even swing"
+  }
+ },
+ {
+  "slug": "morpheus_spring",
+  "bench": "Morpheus",
+  "title": "spring-s1001",
+  "prompt": "A single metallic slotted mass attached on a spring moving periodically up and down. Fixed camera view, no camera movement. Static shot with no camera movement.",
+  "ar": 2.5,
+  "cap": {
+   "fail": "Camera tilts; spring stretches into a rod",
+   "fix": "Mass bobs on the spring"
+  }
+ },
+ {
+  "slug": "pisa_0019",
+  "bench": "PISA",
+  "title": "PISA 0019",
+  "prompt": "A white box falls. A video that conforms to the laws of physics. Static shot with no camera movement.",
+  "ar": 2.0,
+  "cap": {
+   "fail": "Box hovers",
+   "fix": "Box landed, tipped"
+  }
+ },
+ {
+  "slug": "pisa_0025",
+  "bench": "PISA",
+  "title": "PISA 0025",
+  "prompt": "A white and blue packing bag falls. A video that conforms to the laws of physics. Static shot with no camera movement.",
+  "ar": 2.0,
+  "cap": {
+   "fail": "Bag grows, hovers",
+   "fix": "Strip lies on floor"
+  }
+ },
+ {
+  "slug": "pisa_0064",
+  "bench": "PISA",
+  "title": "PISA 0064",
+  "prompt": "A rabbit doll falls. A video that conforms to the laws of physics. Static shot with no camera movement.",
+  "ar": 2.0,
+  "cap": {
+   "fail": "Doll floats down",
+   "fix": "Doll on walkway"
+  }
+ },
+ {
+  "slug": "pisa_0140",
+  "bench": "PISA",
+  "title": "PISA 0140",
+  "prompt": "A white plate falls. A video that conforms to the laws of physics. Static shot with no camera movement.",
+  "ar": 2.0,
+  "cap": {
+   "fail": "Plate drifts slowly",
+   "fix": "Plate in free fall"
+  }
+ },
+ {
+  "slug": "pisa_0211",
+  "bench": "PISA",
+  "title": "PISA 0211",
+  "prompt": "A white box and a toothpaste pack fall at the same time. A video that conforms to the laws of physics. Static shot with no camera movement.",
+  "ar": 2.0,
+  "cap": {
+   "fail": "Objects hang, sink slowly",
+   "fix": "Both fall freely"
+  }
+ },
+ {
+  "slug": "pisa_0339",
+  "bench": "PISA",
+  "title": "PISA 0339",
+  "prompt": "A grey paper cup falls. A video that conforms to the laws of physics. Static shot with no camera movement.",
+  "ar": 2.0,
+  "cap": {
+   "fail": "Cup falls too slowly",
+   "fix": "Cup in free fall"
+  }
+ },
+ {
+  "slug": "principia_pendulum_46_s42",
+  "bench": "Principia",
+  "title": "pendulum__sample_46-s42",
+  "prompt": "A video from a fixed camera showing two simple pendulums suspended from the same horizontal support. The pendulum bobs are identical in size, shape, and material, but are attached to strings of different lengths. Both pendulums are initially displaced to the same angular position and released simultaneously from rest without any initial push. The pendulums swing freely under gravity in a plane parallel to the camera. The camera is fixed and captures the complete oscillatory motion of both pendulums.",
+  "ar": 3.6333,
+  "cap": {
+   "tag": "String-length ratio 0.4",
+   "expects": "Longer string swings more slowly: (T\u2081/T\u2082)\u00b2 = L\u2081/L\u2082",
+   "res": "expected 0.38, +ReLayer 0.37",
+   "base": "Base 1.00"
+  }
+ },
+ {
+  "slug": "principia_pendulum_35_s42",
+  "bench": "Principia",
+  "title": "pendulum__sample_35-s42",
+  "prompt": "A video from a fixed camera showing two simple pendulums suspended from the same horizontal support. The pendulum bobs are identical in size, shape, and material, but are attached to strings of different lengths. Both pendulums are initially displaced to the same angular position and released simultaneously from rest without any initial push. The pendulums swing freely under gravity in a plane parallel to the camera. The camera is fixed and captures the complete oscillatory motion of both pendulums.",
+  "ar": 3.6333,
+  "cap": {
+   "tag": "String-length ratio 0.6",
+   "expects": "Longer string swings more slowly: (T\u2081/T\u2082)\u00b2 = L\u2081/L\u2082",
+   "res": "expected 0.61, +ReLayer 0.62",
+   "base": "Base 0.25"
+  }
+ },
+ {
+  "slug": "principia_pendulum_33_s123",
+  "bench": "Principia",
+  "title": "pendulum__sample_33-s123",
+  "prompt": "A video from a fixed camera showing two simple pendulums suspended from the same horizontal support. The pendulum bobs are identical in size, shape, and material, but are attached to strings of different lengths. Both pendulums are initially displaced to the same angular position and released simultaneously from rest without any initial push. The pendulums swing freely under gravity in a plane parallel to the camera. The camera is fixed and captures the complete oscillatory motion of both pendulums.",
+  "ar": 3.6333,
+  "cap": {
+   "tag": "String-length ratio 0.8",
+   "expects": "Longer string swings more slowly: (T\u2081/T\u2082)\u00b2 = L\u2081/L\u2082",
+   "res": "expected 0.76, +ReLayer 0.73",
+   "base": "Base 0.20"
+  }
+ },
+ {
+  "slug": "principia_spring_17_s42",
+  "bench": "Principia",
+  "title": "spring__sample_17-s42",
+  "prompt": "A video from a fixed camera showing two vertical spring-mass systems suspended side-by-side from a fixed horizontal support. Both springs are entirely identical, having the same unstretched length and the same spring constant. Two wooden cube blocks having different masses are attached to the springs. Initially, both blocks are held elevated right up near the horizontal support, fully compressing the springs. At time zero, both blocks are released simultaneously from rest. The blocks fall under gravity, stretching the springs downwards, and then oscillate vertically about their respective equilibrium positions. The camera is fixed and clearly captures the continuous vertical motion of the system.",
+  "ar": 1.1,
+  "cap": {
+   "tag": "Mass ratio 3.4",
+   "expects": "Heavier block stretches farther: x\u2081/x\u2082 = m\u2081/m\u2082",
+   "res": "expected 3.38, +ReLayer 2.38",
+   "base": "Base 0.98"
+  }
+ },
+ {
+  "slug": "principia_spring_33_s123",
+  "bench": "Principia",
+  "title": "spring__sample_33-s123",
+  "prompt": "A video from a fixed camera showing two vertical spring-mass systems suspended side-by-side from a fixed horizontal support. Both springs are entirely identical, having the same unstretched length and the same spring constant. Two wooden cube blocks having different masses are attached to the springs. Initially, both blocks are held elevated right up near the horizontal support, fully compressing the springs. At time zero, both blocks are released simultaneously from rest. The blocks fall under gravity, stretching the springs downwards, and then oscillate vertically about their respective equilibrium positions. The camera is fixed and clearly captures the continuous vertical motion of the system.",
+  "ar": 1.1,
+  "cap": {
+   "tag": "Mass ratio 2.4",
+   "expects": "Heavier block stretches farther: x\u2081/x\u2082 = m\u2081/m\u2082",
+   "res": "expected 2.37, +ReLayer 2.00",
+   "base": ""
+  }
+ },
+ {
+  "slug": "principia_moment_of_inertia_3_s42",
+  "bench": "Principia",
+  "title": "moment_of_inertia__sample_3-s42",
+  "prompt": "A video showing two identical inclined planes with the same angle of inclination. A solid cylinder is placed on one plane and a hollow cylinder of the same mass and outer radius is placed on the other. Both cylinders start from rest at the same height and roll down their planes without slipping. The camera is fixed and the motion is strictly along the planes.",
+  "ar": 3.6333,
+  "cap": {
+   "tag": "Hollow vs. solid cylinder",
+   "expects": "Hollow rolls slower: time ratio 2/\u221a3 \u2248 1.15",
+   "res": "expected 1.15, +ReLayer 1.15",
+   "base": "Base 1.04"
+  }
+ },
+ {
+  "slug": "principia_conservation_of_momentum_12_s123",
+  "bench": "Principia",
+  "title": "conservation_of_momentum__sample_12-s123",
+  "prompt": "A video from a fixed camera showing a single wide inclined plane facing directly towards the camera. Two identical tennis balls are placed on the incline at different starting heights. Both balls start from rest and roll down the plane towards the camera without slipping. Two solid wooden square blocks of same masses are placed at the same height from the bottom, directly in the path of each ball. The balls collide head-on with their respective wooden blocks, causing them to move forward. The motion is strictly along the plane and the horizontal direction after the collision.",
+  "ar": 3.6333,
+  "cap": {
+   "tag": "Balls at different heights",
+   "expects": "The ball released higher pushes its block farther",
+   "res": "check passes",
+   "base": ""
+  }
+ }
+]

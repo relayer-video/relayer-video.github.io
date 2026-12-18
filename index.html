@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReLayer: Repairing Implausible Object Motion in Generated Videos</title>
+<meta name="description" content="ReLayer repairs physically implausible object motion in generated videos through agent-guided object re-layering. Training-free; lifts distilled LTX-2.5 from 30.7 to 51.0 on Physics-IQ Verified.">
+<meta property="og:title" content="ReLayer: Repairing Implausible Object Motion in Generated Videos with Agent-Guided Object Re-Layering">
+<meta property="og:description" content="Training-free repair of physically implausible object motion: keep the scene, cut the failing objects out, move them along simulated paths, and re-noise only the edited region.">
+<meta property="og:url" content="https://relayer-video.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://relayer-video.github.io/static/images/teaser.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://relayer-video.github.io/">
+<link rel="preload" as="image" href="static/images/loader-runner.svg">
+<link rel="icon" type="image/svg+xml" href="static/images/logo.svg">
+<link rel="alternate icon" type="image/png" href="static/images/favicon.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Code+Pro:wght@400&display=swap" rel="stylesheet">
+<style>
+  /* Palette taken from the teaser and method figures (figures/src/teaser_relay.tex, flow_relayer.tex; web copy tools/figs/method_web.tex). */
+  :root {
+    --ink: #213241; --muted: #566876; --rule: #C5D1DB; --gray: #E9EEF2;
+    --blue: #28658F; --relayer: #2E75B6; /* "ReLayer" label blue in the teaser (mBlueD) */ --midblue: #6D97B5; --paleblue: #F1F6FB;
+    --orange: #B56929; --paleorange: #FCF3E9;
+    --green: #28745E; --palegreen: #F0F7F3;
+    --base: #C55A11; --palebase: #FBE5D6;      /* orange runner in the logo */
+    --palerelayer: #DEEBF7;                    /* with --relayer: the blue runner */
+    --purple: #766291; --palepurple: #F3F0F8;
+    --warn: #C0392B;
+    --w: 1080px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font-family: "Source Sans 3", "Source Sans Pro", system-ui, sans-serif; color: var(--ink);
+         background: #fff; font-size: 17px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  a { color: var(--blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: var(--w); margin: 0 auto; padding: 0 20px; }
+  section { padding: 22px 0 6px; }
+  h2 { font-size: 23px; font-weight: 700; margin: 0 0 10px; display: flex; align-items: center; gap: 10px; }
+  h2::before { content: ""; width: 5px; height: 22px; border-radius: 2px; background: var(--blue); }
+  p { margin: 0 0 10px; }
+  figure { margin: 0; }
+  figcaption { color: var(--muted); font-size: 15px; line-height: 1.45; margin-top: 6px; }
+  figcaption b { color: var(--ink); }
+  img, video { display: block; max-width: 100%; height: auto; }
+
+  /* ---------- header ---------- */
+  header { padding: 44px 0 10px; text-align: center; }
+  /* logo + "ReLayer" centered together; the logo is cap height and sits on the text baseline */
+  .title { margin: 0 0px 0 0; padding: 60px 0 0 0; text-align: center; font-size: 46px; font-weight: 700; letter-spacing: -0.5px; line-height: 1.15; }
+  .title img { display: inline-block; vertical-align: baseline; height: .68em; width: auto; margin-right: .28em; }
+  .subtitle { font-size: 24px; font-weight: 600; line-height: 1.3; margin: 4px auto 10px; max-width: 900px; }
+  .subtitle em { font-style: normal; color: var(--blue); }
+  .authors { font-size: 18px; margin: 0 auto; max-width: 1040px; display: flex; flex-wrap: wrap; justify-content: center; column-gap: 18px; }
+  .authors a { color: #111; }
+  .authors a:hover { color: var(--relayer); text-decoration: none; }
+  .affil { color: var(--muted); font-size: 16px; margin: 2px 0 12px; }
+  .links { display: flex; justify-content: center; flex-wrap: wrap; font-size: 17px; font-weight: 600; }
+  .links > * { display: inline-flex; align-items: center; gap: 6px; color: #111; padding: 0 13px; }
+  .links > * + * { border-left: 1.5px solid var(--rule); }
+  .links a:hover { color: var(--relayer); text-decoration: none; }
+  .links i { font-size: 16px; }
+  .links .soon { color: var(--muted); cursor: default; }
+
+  /* ---------- leaderboard toggle ---------- */
+  details.lb { margin-top: 6px; }
+  details.lb summary { cursor: pointer; color: var(--blue); font-weight: 600; margin-bottom: 8px; }
+  details.lb .tbl-wrap { max-width: 720px; }
+
+  /* ---------- stats ---------- */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 4px 0 10px; }
+  .stat { border: 1px solid var(--rule); border-radius: 10px; padding: 10px 12px; background: #fff; }
+  .stat .bench { font-size: 14px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .4px; }
+  .stat .nums { font-size: 26px; font-weight: 700; line-height: 1.2; margin-top: 2px; white-space: nowrap; }
+  .stat .from { color: var(--muted); font-weight: 400; font-size: 20px; }
+  .stat .arrow { color: var(--rule); margin: 0 3px; }
+  .stat .to { color: var(--relayer); }
+  .stat .note { font-size: 13.5px; color: var(--muted); }
+
+  /* ---------- gallery ---------- */
+  .tabs { display: flex; gap: 0; flex-wrap: wrap; margin: 2px 0 10px; }
+  .tab { border: 0; background: none; padding: 2px 0; margin-right: 14px; color: #111; cursor: pointer;
+         font: 600 16px "Source Sans 3", sans-serif; border-bottom: 2px solid transparent; }
+  .tab:hover { color: var(--relayer); }
+  .tab.on { color: var(--relayer); border-bottom-color: var(--relayer); }
+  .tab .c { color: var(--muted); font-weight: 400; margin-left: 3px; }
+  .grid { display: flex; flex-wrap: wrap; gap: 12px; }
+  .grid::after { content: ""; flex: 10 1 0; }  /* keeps a short last row from stretching */
+  .card { border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; background: #fff; min-width: 0;
+          flex: var(--ar) 1 calc(var(--ar) * 190px); }
+  .card .lab { display: grid; grid-template-columns: 1fr 1fr; font-size: 13.5px; font-weight: 700;
+               text-transform: uppercase; letter-spacing: .5px; }
+  .card .lab span { padding: 3px 9px; }
+  .card .lab .b { color: var(--base); background: #fff; }
+  .card .lab .r { color: var(--relayer); background: #fff; }
+  .card video { width: 100%; aspect-ratio: var(--ar); background: var(--gray); }
+  .card .cap { padding: 6px 10px 8px; font-size: 14.5px; line-height: 1.35; }
+  .card .cap .bn { font-weight: 700; color: var(--blue); margin-right: 5px; }
+  .card .vs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 3px; font-weight: 600; }
+  .card .vs .f { color: var(--base); } .card .vs .x { color: var(--relayer); }
+  .card .vs .f::before { content: "✗ "; } .card .vs .x::before { content: "✓ "; }
+  .card .pm { margin-top: 3px; } .card .pm b { color: var(--ink); } .card .pm .x { color: var(--relayer); font-weight: 600; }
+  .card .pm .g { color: var(--muted); font-size: 13.5px; }
+  .more { display: block; margin: 12px auto 0; }
+  .more:hover { text-decoration: underline; }
+
+  /* ---------- table ---------- */
+  .tbl-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 10px; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td { padding: 4px 10px; text-align: left; white-space: nowrap; }
+  th { background: var(--gray); font-weight: 700; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr + tr td { border-top: 1px solid #EDF1F4; }
+  tr.ours td { background: var(--palerelayer); font-weight: 700; }
+  tr.ours td.m { color: var(--blue); }
+  tr.base td { color: var(--muted); }
+  .gain { color: var(--green); font-weight: 700; }
+
+  /* ---------- bibtex ---------- */
+  pre { background: var(--paleblue); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 14px; margin: 0;
+        font: 13.5px/1.5 "Source Code Pro", ui-monospace, monospace; overflow-x: auto; position: relative; }
+  .copy { position: absolute; top: 8px; right: 8px; font: 600 13px "Source Sans 3", sans-serif; border: 1px solid var(--rule);
+          background: #fff; color: var(--ink); border-radius: 6px; padding: 2px 9px; cursor: pointer; }
+  footer { color: var(--muted); font-size: 14px; text-align: center; padding: 18px 0 26px; }
+
+  @media (max-width: 860px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .card { flex-basis: 100%; }
+    .title { font-size: 36px; } .subtitle { font-size: 20px; }
+  }
+
+
+  /* ---------- loading: the logo's blue runner, running with the film-strip baton ---------- */
+  .loader { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: 4px; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .2s, visibility 0s .2s; }
+  .loading > .loader { opacity: 1; visibility: visible; transition: opacity .25s .15s, visibility 0s .15s; }   /* short delay: no flash */
+  .loader .pill { background: rgba(255,255,255,.93); border-radius: 999px; padding: 6px 12px 4px; box-shadow: 0 2px 10px rgba(0,0,0,.15);
+                  display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+  .loader .rn { width: 54px; height: 50px; display: block; }
+
+
+  /* ---------- phones ---------- */
+  @media (max-width: 600px) {
+    body { font-size: 16px; }
+    .wrap { padding: 0 14px; }
+    header { padding: 26px 0 6px; }
+    .title { font-size: 34px; } .subtitle { font-size: 18px; } .authors { font-size: 15.5px; column-gap: 12px; } .affil { font-size: 14.5px; }
+    .links { gap: 6px 16px; font-size: 15.5px; }
+    .links > * { padding: 0; } .links > * + * { border-left: 0; }
+    h2 { font-size: 20px; }
+    .stat { padding: 8px 10px; } .stat .nums { font-size: 22px; } .stat .from { font-size: 17px; } .stat .note { font-size: 12.5px; }
+    /* leaderboard: drop the Gen. column and let method names wrap so the table fits */
+    table { font-size: 13.5px; } th, td { padding: 4px 6px; }
+    th:nth-child(3), td:nth-child(3) { display: none; }
+    td:nth-child(2) { white-space: normal; }
+    .card .cap { font-size: 13.5px; }
+    pre { font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <h1 class="title"><img src="static/images/logo.svg" alt="">ReLayer</h1>
+  <p class="subtitle">Repairing Implausible Object Motion<br>in Generated Videos with <em>Agent-Guided Object Re-Layering</em></p>
+  <p class="authors">
+    <a href="https://chenyenru.github.io/">Yen-Ru Chen</a>
+    <a href="https://openreview.net/profile?id=~Mohana_Kannan_Ravikumar1">Mohana Kannan Ravikumar</a>
+    <a href="https://openreview.net/profile?id=~Lulu_Shao1">Lulu Shao</a>
+    <a href="https://seemandhar.github.io/">Seemandhar Jain</a>
+    <a href="https://hananshafi.github.io/">Hanan Gani</a>
+    <a href="https://cseweb.ucsd.edu/~mkchandraker/">Manmohan Chandraker</a>
+  </p>
+  <p class="affil">University of California, San Diego</p>
+  <div class="links">
+    <!-- TODO: hidden until the arXiv ID exists; fill the hrefs and uncomment
+    <a href="#" id="lk-paper"><i class="fa-solid fa-file-pdf"></i>Paper</a>
+    <a href="#" id="lk-arxiv"><i class="ai ai-arxiv"></i>arXiv</a>
+    -->
+    <span class="soon" title="The arXiv preprint will be posted soon"><i class="ai ai-arxiv"></i>arXiv (soon)</span>
+    <a href="#results"><i class="fa-solid fa-chart-column"></i>Results</a>
+    <span class="soon" title="Code will be released"><i class="fa-brands fa-github"></i>Code (soon)</span>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section id="results">
+    <h2>Results</h2>
+    <div class="stats">
+      <div class="stat"><div class="bench">Physics-IQ Verified</div>
+        <div class="nums"><span class="from">30.7</span><span class="arrow">→</span><span class="to">51.0</span></div>
+        <div class="note">PIQ score · #6 of 39 entries</div></div>
+      <div class="stat"><div class="bench">PISA</div>
+        <div class="nums"><span class="from">0.065</span><span class="arrow">→</span><span class="to">0.097</span></div>
+        <div class="note">IoU · best training-free (+49%)</div></div>
+      <div class="stat"><div class="bench">Morpheus</div>
+        <div class="nums"><span class="from">0.721</span><span class="arrow">→</span><span class="to">0.799</span></div>
+        <div class="note">Avg. score · ranks first (+11%)</div></div>
+      <div class="stat"><div class="bench">Principia</div>
+        <div class="nums"><span class="from">0.385</span><span class="arrow">→</span><span class="to">0.687</span></div>
+        <div class="note">Relational score · ranks first</div></div>
+    </div>
+    <p style="color:var(--muted);font-size:15px">All over the same base, distilled LTX-2.5: one video per condition plus a partial re-render.</p>
+
+    <details class="lb">
+      <summary>Physics-IQ leaderboard (excerpt)</summary>
+        <div class="tbl-wrap"><table>
+          <tr><th>#</th><th>Method / model</th><th class="num">Gen.</th><th class="num">PIQ ↑</th><th class="num">Gain</th></tr>
+          <tr><td>1</td><td>Cosmos3-Super + prompt ups. + BoN</td><td class="num">8</td><td class="num">55.10</td><td class="num gain">+6.5</td></tr>
+          <tr><td>2</td><td>FLUX 3 [large] + LLM prompts + BoN</td><td class="num">N</td><td class="num">54.70</td><td class="num gain">+3.6</td></tr>
+          <tr><td>3</td><td>Odyssey-3 Pro + custom prompts + BoN</td><td class="num">8</td><td class="num">54.69</td><td class="num gain">+4.7</td></tr>
+          <tr><td>4</td><td>Odyssey-3 + custom prompts + BoN</td><td class="num">8</td><td class="num">52.83</td><td class="num gain">+4.0</td></tr>
+          <tr><td>5</td><td>FLUX 3 [large] + LLM prompts</td><td class="num">1</td><td class="num">51.11</td><td class="num">–</td></tr>
+          <tr class="ours"><td>6</td><td class="m">ReLayer (LTX-2.5 dist.)</td><td class="num">1 + partial</td><td class="num">51.0</td><td class="num gain">+20.3</td></tr>
+          <tr><td>14</td><td>StrucPhysVideo-TI2V (best base generator)</td><td class="num">1</td><td class="num">45.5</td><td class="num">–</td></tr>
+          <tr><td>16</td><td>PhysRepair (MiniMax H3)</td><td class="num">≤20</td><td class="num">43.6</td><td class="num gain">+3.8</td></tr>
+          <tr class="base"><td>34</td><td>LTX-2.5 distilled (our base)</td><td class="num">1</td><td class="num">30.7</td><td class="num">–</td></tr>
+        </table></div>
+        <figcaption>#: rank of 39 · Gen.: full videos per condition · Gain: over each method's own base.</figcaption>
+    </details>
+  </section>
+
+  <section id="gallery">
+    <h2>Base vs. +ReLayer</h2>
+    <div class="tabs" id="tabs"></div>
+    <div class="grid" id="grid" style="position:relative;min-height:160px"></div>
+    <button class="tab more" id="more" hidden>Show all</button>
+  </section>
+
+  <!-- TODO: hidden until the arXiv ID exists; fill arXiv:XXXX.XXXXX and uncomment
+  <section id="bibtex">
+    <h2>BibTeX</h2>
+    <pre id="bib"><button class="copy" onclick="copyBib(this)">Copy</button>@article{chen2026relayer,
+  title   = {ReLayer: Repairing Implausible Object Motion in Generated Videos
+             with Agent-Guided Object Re-Layering},
+  author  = {Chen, Yen-Ru and
+             Ravikumar, Mohana Kannan and
+             Shao, Lulu and
+             Jain, Seemandhar and
+             Gani, Hanan and
+             Chandraker, Manmohan},
+  journal = {arXiv preprint arXiv:XXXX.XXXXX},
+  year    = {2026}
+}</pre>
+  </section>
+  -->
+</main>
+
+<footer class="wrap">Page template is free to reuse; please link back. Videos: LTX-2.5 distilled base outputs and ReLayer repairs.</footer>
+
+<script>
+// ---------- loading indicator: the blue runner from the logo, sprinting with the film-strip baton
+// the method video's run cycle, sampled into a self-animating SVG by tools/make_runner_loader.py
+const RUNNER = '<img class="rn" src="static/images/loader-runner.svg" alt="" width="54" height="50">';
+function addLoader(el, label = 'Loading') {
+  if (!el.querySelector(':scope > .loader')) el.insertAdjacentHTML('beforeend', `<div class="loader"><div class="pill">${RUNNER}<span>${label}</span></div></div>`);
+  return on => el.classList.toggle('loading', on);
+}
+// a <video>: loading until it can show frames, and again whenever it stalls
+function watchVideo(v, host, label) {
+  const set = addLoader(host, label);
+  ['loadstart', 'waiting', 'seeking'].forEach(t => v.addEventListener(t, () => { if (v.src && !(t === 'seeking' && v.readyState >= 3)) set(true); }));
+  ['loadeddata', 'canplay', 'playing', 'seeked', 'error'].forEach(t => v.addEventListener(t, () => set(false)));
+  return set;
+}
+
+const BENCH_ORDER = ['Physics-IQ Verified', 'Morpheus', 'PISA', 'Principia'];   // the video's order
+const BOILER = [/A video that conforms to the laws of physics\.?/g, /Static shot with no camera movement\.?/g];
+const INITIAL = 12;
+let cases = [], filter = 'All', showAll = false;
+
+// The prompt (and, for Principia, the law it checks) live in the card's hover tooltip, not on the page.
+function cleanPrompt(p) {
+  BOILER.forEach(r => p = p.replace(r, ''));
+  return p.trim().replace(/^Generate a realistic video of /, '').replace(/unqeual/g, 'unequal');
+}
+const attr = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function tip(c) { return attr(`Prompt: ${cleanPrompt(c.prompt)}` + (c.cap && c.cap.expects ? `\nChecks: ${c.cap.expects}` : '')); }
+
+const io = new IntersectionObserver(es => es.forEach(e => {
+  const v = e.target;
+  if (e.isIntersecting) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); } else v.pause();
+}), { rootMargin: '200px' });
+
+// The latest video's caption for each case: what fails in Base and what ReLayer shows; for Principia the quantity
+// the benchmark checks and the measured value.
+function capHtml(k) {
+  if (!k) return '';
+  if (k.fail) return `<div class="vs"><span class="f">${k.fail}</span><span class="x">${k.fix}</span></div>`;
+  return `<div class="pm"><b>${k.tag}</b> · <span class="x">${k.res}</span>` +
+         (k.base ? ` <span class="g">(${k.base})</span>` : '') + `</div>`;
+}
+
+function render() {
+  const tabs = document.getElementById('tabs');
+  const counts = { All: cases.length };
+  cases.forEach(c => counts[c.bench] = (counts[c.bench] || 0) + 1);
+  tabs.innerHTML = ['All', ...BENCH_ORDER].map(b =>
+    `<button class="tab${b === filter ? ' on' : ''}" data-b="${b}">${b}<span class="c">${counts[b] || 0}</span></button>`).join('');
+  tabs.querySelectorAll('.tab').forEach(t => t.onclick = () => { filter = t.dataset.b; showAll = false; render(); });
+
+  const list = cases.filter(c => filter === 'All' || c.bench === filter);
+  const shown = (showAll || filter !== 'All') ? list : list.slice(0, INITIAL);
+  const grid = document.getElementById('grid');
+  grid.querySelectorAll('video').forEach(v => io.unobserve(v));
+  grid.innerHTML = shown.map(c => `
+    <div class="card" style="--ar:${c.ar}" data-slug="${c.slug}" title="${tip(c)}">
+      <div class="lab"><span class="b">Base</span><span class="r">+ReLayer</span></div>
+      <video data-src="static/videos/cases/${c.slug}.mp4" poster="static/videos/cases/${c.slug}.jpg"
+             muted loop playsinline preload="none"></video>
+      <div class="cap"><span class="bn">${c.bench === 'Physics-IQ Verified' ? 'Physics-IQ' : c.bench}</span>${capHtml(c.cap)}</div>
+    </div>`).join('');
+  grid.querySelectorAll('video').forEach(v => { io.observe(v); watchVideo(v, v.closest('.card')); });
+  const more = document.getElementById('more');
+  more.hidden = showAll || filter !== 'All' || list.length <= INITIAL;
+  more.textContent = `Show all ${list.length}`;
+  more.onclick = () => { showAll = true; render(); };
+}
+
+addLoader(document.getElementById('grid'), 'Loading examples')(true);
+fetch('static/cases.json').then(r => r.json()).then(d => {
+  // interleave benchmarks so the first row shows variety
+  const by = {}; d.forEach(c => (by[c.bench] = by[c.bench] || []).push(c));
+  for (let i = 0; cases.length < d.length; i++) BENCH_ORDER.forEach(b => by[b] && by[b][i] && cases.push(by[b][i]));
+  render();
+});
+
+function copyBib(btn) {
+  const t = document.getElementById('bib').innerText.replace(/^Copy\s*/, '');
+  navigator.clipboard.writeText(t).then(() => { btn.textContent = 'Copied'; setTimeout(() => btn.textContent = 'Copy', 1200); });
+}
+</script>
+</body>
+</html>
